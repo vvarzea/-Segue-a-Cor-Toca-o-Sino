@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎶 Segue a Cor, Toca o Sino</title>
+
+<style>
+:root{
+  --bg:#0b1020; --text:#e8ecff; --muted:#aab4e6;
+  --panel: rgba(18,26,51,0.75);
+}
+body{
+  margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  background: radial-gradient(1200px 600px at 50% 0%, #1a2550 0%, var(--bg) 60%);
+  color:var(--text);
+}
+.wrap{ max-width:1200px; margin:auto; padding:20px; }
+h1{ margin:10px 0 6px; font-size:32px; }
+p{ margin:0 0 14px; color:var(--muted); font-size:16px; }
+
+.panel{
+  background:var(--panel);
+  border-radius:18px;
+  padding:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);
+}
+.row{ display:flex; flex-wrap:wrap; gap:12px; align-items:end; }
+label{ font-size:14px; color:var(--muted); }
+
+select,button{
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.06);
+  color:var(--text);
+  padding:10px 12px;
+  font-size:16px;
+}
+button.primary{
+  background:rgba(122,162,255,.18);
+  border-color:rgba(122,162,255,.35);
+  cursor:pointer;
+}
+button{ cursor:pointer; }
+button:disabled{ opacity:.5; cursor:not-allowed; }
+
+.stage{
+  margin-top:14px;
+  border-radius:18px;
+  border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);
+  overflow:hidden;
+}
+.lanes{
+  position:relative;
+  height:760px; /* um pouco mais alto para projetor */
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+}
+.lane{ position:relative; border-right:1px solid rgba(255,255,255,.08); }
+.lane:last-child{ border-right:none; }
+
+.hitline{
+  position:absolute; left:0; right:0; bottom:100px;
+  height:4px; background:rgba(255,255,255,.28);
+  pointer-events:none;
+}
+
+/* ✅ NOTAS A CAIR — MAIORES (PROJETOR) */
+.noteBlock{
+  position:absolute; left:50%; transform:translateX(-50%);
+  width:86%;
+  height:58px;
+  border-radius:24px;
+  border:3px solid rgba(255,255,255,.28);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:950;
+  color:#0b1020;
+  font-size:24px;
+  letter-spacing:.2px;
+  box-shadow:0 16px 32px rgba(0,0,0,.38);
+}
+
+/* sinos em baixo */
+.bells{
+  margin-top:14px;
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:10px;
+}
+.bell{
+  min-height:94px;
+  border-radius:18px;
+  border:2px solid rgba(255,255,255,.2);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  font-weight:900; color:#0b1020;
+  cursor:pointer; user-select:none;
+  box-shadow:0 10px 22px rgba(0,0,0,.22);
+}
+.bell span{ font-size:12px; opacity:.85 }
+
+.hint{
+  margin-top:10px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.35;
+}
+
+/* ================= VANBERTO’S (robô) ================= */
+.vb-wrapper {
+  width: 100%;
+  max-width: 360px;
+  margin: 8px auto 10px;
+  display: flex;
+  justify-content: center;
+}
+.vb-robot {
+  width: 100%;
+  max-width: 170px;
+  animation: vbFloat 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 14px #7dd3fc);
+  transform-origin: 50% 80%;
+}
+.vb-signature {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(170,180,230,0.9);
+  opacity: 0.95;
+  text-align:center;
+}
+
+/* ✅ piscadela mais visível (olho esquerdo) */
+.vb-eye-left {
+  transform-origin: 33px 23px;
+  animation: vbWink 4.2s ease-in-out infinite;
+}
+
+/* braço a acenar */
+#vb-arm {
+  transform-origin: 63px 44px;
+  animation: waveVB 1.5s ease-in-out infinite;
+}
+
+/* dança no fim */
+.vb-dance {
+  animation: vbDance 0.7s ease-in-out infinite;
+}
+.vb-dance #vb-arm{
+  animation: waveVB 0.7s ease-in-out infinite;
+}
+
+@keyframes vbFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes waveVB {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(-18deg); }
+  50% { transform: rotate(0deg); }
+  75% { transform: rotate(-18deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* piscadela (fecha e abre) */
+@keyframes vbWink {
+  0%, 88%, 100% { transform: scaleY(1); }
+  90% { transform: scaleY(0.08); }
+  92% { transform: scaleY(1); }
+}
+
+/* dança (abanar + saltinho) */
+@keyframes vbDance {
+  0%   { transform: rotate(0deg) translateY(0); }
+  25%  { transform: rotate(-6deg) translateY(-3px); }
+  50%  { transform: rotate(0deg) translateY(0); }
+  75%  { transform: rotate(6deg) translateY(-3px); }
+  100% { transform: rotate(0deg) translateY(0); }
+}
+
+/* melhor leitura no projetor */
+@media (max-width: 980px){
+  .noteBlock{ font-size:22px; height:54px; }
+  h1{ font-size:28px; }
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <h1>🎶 Segue a Cor, Toca o Sino</h1>
+
+  <!-- VanBerto’s (sem balão) -->
+  <div class="vb-wrapper" aria-label="Robô VanBerto’s">
+    <div class="vb-robot" id="vbRobot">
+      <svg viewBox="0 0 80 80" role="img" aria-label="VanBerto’s">
+        <defs>
+          <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e5f2ff"/>
+            <stop offset="100%" stop-color="#bfdbfe"/>
+          </linearGradient>
+          <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#22d3ee"/>
+            <stop offset="100%" stop-color="#38bdf8"/>
+          </linearGradient>
+        </defs>
+
+        <circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.35)"/>
+        <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bodyGrad)"/>
+        <circle cx="40" cy="46" r="7" fill="#9ca3af"/>
+
+        <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bodyGrad)"/>
+        <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#visorGrad)"/>
+
+        <!-- olhos -->
+        <circle class="vb-eye-left" cx="33" cy="23" r="2.5" fill="#0f172a"/>
+        <circle cx="47" cy="23" r="2.5" fill="#0f172a"/>
+
+        <line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/>
+        <circle cx="40" cy="3" r="2.5" fill="#38bdf8"/>
+
+        <rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+        <rect id="vb-arm" x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+
+        <rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+        <rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+      </svg>
+      <div class="vb-signature">© Professora Vanda Várzea</div>
+    </div>
+  </div>
+
+  
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <label>Música</label><br>
+        <select id="song"></select>
+      </div>
+
+      <div>
+        <label>Velocidade</label><br>
+        <select id="tempo">
+          <option value="1000">Lento</option>
+          <option value="850" selected>Normal</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Tempo de queda</label><br>
+        <select id="lead">
+          <option value="4000">4 s</option>
+          <option value="5000" selected>5 s</option>
+          <option value="6000">6 s</option>
+        </select>
+      </div>
+
+      <div style="margin-left:auto">
+        <button class="primary" id="play">▶️ Tocar</button>
+        <button id="stop" disabled>⏹️ Parar</button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="lanes" id="lanes">
+        <div class="hitline"></div>
+      </div>
+    </div>
+
+    <div class="bells" id="bells"></div>
+
+    <div class="hint">
+      Teclas: <strong>A</strong>=Dó, <strong>S</strong>=Ré, <strong>D</strong>=Mi, <strong>F</strong>=Fá,
+      <strong>G</strong>=Sol, <strong>H</strong>=Lá, <strong>J</strong>=Si.
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const NOTES=[
+    {id:"C",name:"Dó",freq:261.63,color:"#e74c3c",key:"A"},
+    {id:"D",name:"Ré",freq:293.66,color:"#f39c12",key:"S"},
+    {id:"E",name:"Mi",freq:329.63,color:"#f1c40f",key:"D"},
+    {id:"F",name:"Fá",freq:349.23,color:"#2ecc71",key:"F"},
+    {id:"G",name:"Sol",freq:392.00,color:"#3498db",key:"G"},
+    {id:"A",name:"Lá",freq:440.00,color:"#9b59b6",key:"H"},
+    {id:"B",name:"Si",freq:493.88,color:"#ec407a",key:"J"},
+  ];
+  const ID2 = Object.fromEntries(NOTES.map(n => [n.id, n]));
+  const KEY2ID = Object.fromEntries(NOTES.map(n => [n.key.toLowerCase(), n.id]));
+
+  const SONGS=[
+    {title:"Frère Jacques — versão longa",
+     seq:["C","D","E","C","C","D","E","C","E","F","G","E","F","G",
+          "G","A","G","F","E","C","G","A","G","F","E","C"]},
+
+    {title:"Brilha Brilha Lá no Céu — versão longa",
+     seq:["C","C","G","G","A","A","G",
+          "F","F","E","E","D","D","C",
+          "G","G","F","F","E","E","D",
+          "G","G","F","F","E","E","D",
+          "C","C","G","G","A","A","G",
+          "F","F","E","E","D","D","C"]},
+
+    {title:"Ode à Alegria — versão longa",
+     seq:["E","E","F","G","G","F","E","D",
+          "C","C","D","E","E","D","D",
+          "E","E","F","G","G","F","E","D",
+          "C","C","D","E","D","C","C"]},
+
+    {title:"Jingle Bells — versão longa simplificada",
+     seq:["E","E","E","E","E","E","E","G","C","D","E",
+          "F","F","F","F","F","E","E","E","E",
+          "D","D","E","D","G",
+          "E","E","E","E","E","E","E","G","C","D","E"]},
+
+    {title:"Escala completa (subir e descer, 2x)",
+     seq:["C","D","E","F","G","A","B",
+          "A","G","F","E","D","C",
+          "C","D","E","F","G","A","B",
+          "A","G","F","E","D","C"]}
+  ];
+
+  const songSel=document.getElementById("song");
+  const tempoSel=document.getElementById("tempo");
+  const leadSel=document.getElementById("lead");
+  const lanesEl=document.getElementById("lanes");
+  const bellsEl=document.getElementById("bells");
+  const playBtn=document.getElementById("play");
+  const stopBtn=document.getElementById("stop");
+  const vbRobot=document.getElementById("vbRobot");
+
+  SONGS.forEach((s,i)=>{
+    const o=document.createElement("option");
+    o.value=i; o.textContent=s.title;
+    songSel.appendChild(o);
+  });
+
+  // criar pistas e manter hitline por cima
+  const laneEls={};
+  const hitlineEl = lanesEl.querySelector(".hitline");
+  NOTES.forEach(n=>{
+    const lane=document.createElement("div");
+    lane.className="lane";
+    lanesEl.insertBefore(lane, hitlineEl);
+    laneEls[n.id]=lane;
+
+    const bell=document.createElement("div");
+    bell.className="bell";
+    bell.style.background=n.color;
+    bell.innerHTML=`${n.name}<span>${n.key}</span>`;
+    bell.onclick=()=>playBell(n.freq, "student");
+    bellsEl.appendChild(bell);
+  });
+
+  // áudio mais limpo
+  let audioCtx = null;
+  let master = null;
+  let lp = null;
+  let limiter = null;
+
+  function ensureAudio(){
+    if (!audioCtx){
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      master = audioCtx.createGain();
+      master.gain.value = 0.9;
+
+      lp = audioCtx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 3500;
+      lp.Q.value = 0.7;
+
+      limiter = audioCtx.createDynamicsCompressor();
+      limiter.threshold.value = -18;
+      limiter.knee.value = 24;
+      limiter.ratio.value = 8;
+      limiter.attack.value = 0.005;
+      limiter.release.value = 0.12;
+
+      master.connect(lp);
+      lp.connect(limiter);
+      limiter.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function playBell(freq, kind="song"){
+    ensureAudio();
+
+    const now = audioCtx.currentTime;
+    const volSong = 0.14;
+    const volStudent = 0.12;
+    const vol = (kind === "student") ? volStudent : volSong;
+
+    const attack = 0.012;
+    const decay = 0.28;
+    const sustain = vol * 0.45;
+    const release = 0.20;
+
+    const o1 = audioCtx.createOscillator();
+    o1.type = "sine";
+    o1.frequency.setValueAtTime(freq, now);
+
+    const o2 = audioCtx.createOscillator();
+    o2.type = "sine";
+    o2.frequency.setValueAtTime(freq * 2.01, now);
+
+    const g1 = audioCtx.createGain();
+    g1.gain.setValueAtTime(0.0001, now);
+    g1.gain.linearRampToValueAtTime(vol, now + attack);
+    g1.gain.exponentialRampToValueAtTime(sustain, now + attack + decay);
+    g1.gain.exponentialRampToValueAtTime(0.0001, now + attack + decay + release);
+
+    const g2 = audioCtx.createGain();
+    g2.gain.setValueAtTime(0.0001, now);
+    g2.gain.linearRampToValueAtTime(vol * 0.28, now + attack);
+    g2.gain.exponentialRampToValueAtTime(vol * 0.10, now + attack + decay);
+    g2.gain.exponentialRampToValueAtTime(0.0001, now + attack + decay + release);
+
+    o1.connect(g1).connect(master);
+    o2.connect(g2).connect(master);
+
+    o1.start(now); o2.start(now);
+    const stopAt = now + attack + decay + release + 0.02;
+    o1.stop(stopAt); o2.stop(stopAt);
+  }
+
+  // dança no fim
+  let danceTimer = null;
+  function danceFor(ms=4200){
+    vbRobot.classList.add("vb-dance");
+    if (danceTimer) clearTimeout(danceTimer);
+    danceTimer = setTimeout(() => vbRobot.classList.remove("vb-dance"), ms);
+  }
+
+  // motor das notas a cair
+  let events=[], raf=null, startTime=0;
+  let stopping = false;
+
+  function play(){
+    stopping = false;
+    vbRobot.classList.remove("vb-dance");
+
+    events=[];
+    lanesEl.querySelectorAll(".noteBlock").forEach(n=>n.remove());
+
+    const seq = SONGS[parseInt(songSel.value,10) || 0].seq;
+    const step = +tempoSel.value;
+    const lead = +leadSel.value;
+    const startDelay = 900; // um pouco maior para a 1.ª nota aparecer cedo
+
+    events = seq.map((id,i)=>({
+      id,
+      hit: startDelay + i*step,
+      spawn: startDelay + i*step - lead,
+      el:null,
+      played:false
+    }));
+
+    startTime=performance.now();
+    playBtn.disabled=true;
+    stopBtn.disabled=false;
+
+    raf=requestAnimationFrame(loop);
+  }
+
+  function loop(t){
+    if (stopping) return;
+
+    const time=t-startTime;
+
+    // com notas maiores, ajustamos o "topo" inicial
+    const startTop = -80;               // começa mais acima
+    const hitY = lanesEl.clientHeight - 100; // linha de tocar
+
+    for (const e of events){
+      if(!e.el && time>=e.spawn){
+        const n=ID2[e.id];
+        const b=document.createElement("div");
+        b.className="noteBlock";
+        b.style.background = `linear-gradient(180deg, ${n.color} 0%, rgba(255,255,255,0.18) 220%)`;
+        b.textContent=n.name;
+        b.style.top = startTop + "px";
+        laneEls[e.id].appendChild(b);
+        e.el=b;
+      }
+
+      if(e.el){
+        const p=(time-e.spawn)/(e.hit-e.spawn);
+        const y = startTop + p*(hitY - startTop);
+        e.el.style.top = y + "px";
+
+        if(!e.played && time>=e.hit){
+          playBell(ID2[e.id].freq, "song");
+          e.played=true;
+        }
+
+        if(p>1.35){
+          e.el.remove();
+          e.el=null;
+        }
+      }
+    }
+
+    const last = events[events.length-1];
+    if(last && time < last.hit + 2600){
+      raf=requestAnimationFrame(loop);
+    } else {
+      stop(true); // fim natural -> dança
+    }
+  }
+
+  function stop(naturalEnd=false){
+    stopping = true;
+    cancelAnimationFrame(raf);
+    raf=null;
+    playBtn.disabled=false;
+    stopBtn.disabled=true;
+
+    // limpa notas
+    lanesEl.querySelectorAll(".noteBlock").forEach(n=>n.remove());
+
+    // só dança quando a música acaba (não quando o professor pára)
+    if (naturalEnd) danceFor(5200);
+
+    // permitir tocar de novo
+    setTimeout(() => { stopping = false; }, 50);
+  }
+
+  playBtn.onclick=play;
+  stopBtn.onclick=() => stop(false);
+
+  // teclado para tocar os sinos
+  window.addEventListener("keydown", (e) => {
+    const k = (e.key || "").toLowerCase();
+    if (k in KEY2ID){
+      playBell(ID2[KEY2ID[k]].freq, "student");
+    }
+  });
+})();
+</script>
+</body>
+</html>
